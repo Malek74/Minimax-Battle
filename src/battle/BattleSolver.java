@@ -6,8 +6,11 @@ public class BattleSolver {
 
 
     public Node initialNode; // this attribute MUST be used to store the initial node in the search tree
-    public String armyA;
-    public String armyB;
+    public String armyAData;
+    public String armyBData;
+    
+    public Soldier[] armyA;
+    public Soldier[] armyB;
     public String startingPlayer;
 
     public String solve(String initialStateString, boolean ab, boolean visualize){
@@ -27,14 +30,13 @@ public class BattleSolver {
      * of the state information for each step of the discovered solution.
      * **/
 
-        isValidInitialStateString(initialStateString);
         String sol="";
         
         return sol;
 
     }
 
-    public void parseInitialStateString(String initialStateString){
+    public String parseInitialStateString(String initialStateString){
         /**
          * Parses the initial state string to extract army parameters and starting player.
          *
@@ -43,16 +45,58 @@ public class BattleSolver {
         String[] parts = initialStateString.split(";");
 
         if(parts.length != 3){
-            System.out.println("Invalid initial state string format.");
-            return;
+            return "Invalid Initial State String Format";
         }
 
-        armyA = parts[0].trim();
-        armyB = parts[1].trim();
+
+        armyAData = parts[0].trim();
+        armyBData = parts[1].trim();
         startingPlayer = parts[2].trim();
+
+        
+
+        isValidInitialStateString(armyAData, armyBData, startingPlayer);
+
+       
+
+        String[] armyATemp= armyAData.split(",");
+        String[] armyBTemp= armyBData.split(",");
+
+        armyA= new Soldier[armyATemp.length/2];
+        armyB= new Soldier[armyBTemp.length/2];
+
+    
+        int j=0;
+       for (int i=0 ; i<armyATemp.length; i+=2){
+           int healthA = Integer.parseInt(armyATemp[i].trim());
+           int damageA = Integer.parseInt(armyATemp[i+1].trim());
+           armyA[j] = new Soldier(healthA, damageA);
+
+           // Parse Army B
+           int healthB = Integer.parseInt(armyBTemp[i].trim());
+           int damageB = Integer.parseInt(armyBTemp[i+1].trim());
+           armyB[j] = new Soldier(healthB, damageB);
+            j++;
+       }
+
+
+        String res="";
+        res="Army A: \n";
+        for(Soldier s: armyA){
+            res+=s.toString()+"\n";
+        }
+        res+="Army B: \n";
+        for(Soldier s: armyB){
+            res+=s.toString()+"\n";
+        }
+
+
+
+        return res;
+
     }
 
-    public boolean isValidInitialStateString(String s){
+    public boolean isValidInitialStateString(String armyA, String armyB, String startingPlayer){
         /**
          * Validates the format of the initial state string.
          *
@@ -60,8 +104,6 @@ public class BattleSolver {
          * @return true if the string is valid, false otherwise.
          * **/
 
-        parseInitialStateString(s);
-        
         if (armyA.isEmpty() || armyB.isEmpty()) {
             System.out.println("Invalid format: army definitions cannot be empty.");
             return false;
@@ -77,10 +119,7 @@ public class BattleSolver {
             return false;
         }
 
-        
-
         return true;
-
 
     }
 
@@ -88,7 +127,8 @@ public class BattleSolver {
     public static void main(String[] args) {
         String testString = "100,20,80,15;120,25,90,10;A";
         BattleSolver solver = new BattleSolver();
-        System.out.println(solver.isValidInitialStateString(testString)); // Expected output: true
+        System.out.println(solver.parseInitialStateString(testString)); // Expected output: true
+
     }
 
 
