@@ -19,8 +19,16 @@ public class Soldier {
 
     public void takeDamage(int damage) {
         health -= damage;
+        if(health < 0) {
+            health = 0;
+        }
     }
 
+    public boolean isAlive() {
+        return this.health > 0;
+    }
+
+    @Override
     public String toString() {
         return "Soldier(Health: " + health + ", Damage: " + damage + ")";
     }
