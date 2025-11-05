@@ -1,1 +1,7 @@
 *.pdf
+.vscode
+out/
+*.class
+.DS_Store
+.idea/
+*.iml
