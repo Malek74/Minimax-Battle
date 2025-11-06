@@ -50,8 +50,7 @@ public class battleTestsPublic {
     @Test
     public void test_minimax_a() {
         Assertions.assertTimeoutPreemptively(Duration.ofSeconds(100), () -> {
-
-            String initialState = "5,3;4,1;A;";
+        String initialState = "5,3;4,1;A;";
         BattleSolver b = new BattleSolver();
         String sol = b.solve(initialState, false, false);
 

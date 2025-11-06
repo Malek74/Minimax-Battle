@@ -1,6 +1,6 @@
 package battle;
 
-
+import java.util.ArrayList;
 
 public class BattleSolver {
 
@@ -12,6 +12,11 @@ public class BattleSolver {
     public Soldier[] armyA;
     public Soldier[] armyB;
     public String startingPlayer;
+    private int nodesCounter;
+
+    public BattleSolver() {
+        this.nodesCounter = 0;
+    }
 
     public String solve(String initialStateString, boolean ab, boolean visualize){
        /**
@@ -31,11 +36,50 @@ public class BattleSolver {
      * **/
 
         String sol="";
+        String initialGame=parseInitialStateString(initialStateString);
+        System.out.println("Initial Game State:\n"+initialGame);
+
+        if(ab){}
+        else{
+
+            //check if initial state is terminal
+            if(initialNode.isTerminal()){
+                int score= initialNode.utility(initialNode.getCurrentPlayer());
+                return ";" + score + ";0";
+            }
+
+            sol=minimax(initialNode);
+        }
         
         return sol;
 
     }
 
+    private String minimax(Node startingNode){
+        String attackSeq="";
+        Attack bestAction=null;
+        Node curr= startingNode;
+
+        while(!curr.isTerminal()){
+            if(curr.getCurrentPlayer()== initialNode.getCurrentPlayer()){
+                bestAction= maxTurn(curr);
+                nodesCounter++;
+            }
+            else{
+                bestAction=minTurn(curr);
+                nodesCounter++;
+            }    
+
+        attackSeq+= bestAction.toString()+",";
+        curr= curr.result(bestAction);
+        }
+        int score=curr.utility(initialNode.getCurrentPlayer());
+        
+        return attackSeq.substring(0, attackSeq.length()-1) + ";" + score+ ";" + nodesCounter;
+    }
+
+
+    
     public String parseInitialStateString(String initialStateString){
         /**
          * Parses the initial state string to extract army parameters and starting player.
@@ -57,6 +101,14 @@ public class BattleSolver {
 
         String[] armyATemp= armyAData.split(",");
         String[] armyBTemp= armyBData.split(",");
+        
+        if(armyBTemp[0].equals("")){
+            armyBTemp= new String[0];
+        }
+
+        if(armyATemp[0].equals("")){
+            armyATemp= new String[0];
+        }
 
         armyA= new Soldier[armyATemp.length/2];
         armyB= new Soldier[armyBTemp.length/2];
@@ -81,8 +133,6 @@ public class BattleSolver {
         res+="--------------------\n";
         res+=displayArmy(armyA)+ "\n";
 
-       
-
         res+="Army B"+" ("+armyB.length+" soldiers):\n";
         res+="--------------------\n";
         res+=displayArmy(armyB);
@@ -99,24 +149,19 @@ public class BattleSolver {
          * @param s The initial state string to validate.
          * @return true if the string is valid, false otherwise.
          * **/
-
-         //TODO:check if army can be empty or not
-        if (armyA.isEmpty() || armyB.isEmpty()) {
-            System.out.println("Invalid format: army definitions cannot be empty.");
-            return false;
-        }
+        
 
         if (armyA.isEmpty() && armyB.isEmpty()) {
             System.out.println("Invalid format: army definitions cannot be empty.");
             return false;
         }
 
-        if ( armyAData.split(",").length % 2 != 0) {
+        if ( armyAData.split(",").length % 2 != 0 && !armyAData.isEmpty()) {
             System.err.println("Invalid format: Army A has an odd number of data points.");
             return false;
         }
 
-        if (armyBData.split(",").length % 2 != 0) {
+        if (armyBData.split(",").length % 2 != 0 && !armyBData.isEmpty()) {
             System.err.println("Invalid format: Army B has an odd number of data points.");
             return false;
         }
@@ -130,9 +175,13 @@ public class BattleSolver {
     }
 
     public static void main(String[] args) {
-        String testString = "100,20,80,15,110,25;120,25,90,10;A";
+        
+        //test sting where A has 2 soldiers & B 2 soldiers 
+        String initialState = "10,10;;A;";
         BattleSolver solver = new BattleSolver();
-        System.out.println(solver.parseInitialStateString(testString)); // Expected output: true
+        String result = solver.solve(initialState, false, false);
+
+        System.out.println(result);
 
     }
 
@@ -144,5 +193,58 @@ public class BattleSolver {
         return sb.toString();
     }
 
-    
+    public Attack maxTurn(Node node){
+        Attack bestAttack=null;
+        
+        if(node.isTerminal()){
+            bestAttack=new Attack(-1,-1, null);
+            bestAttack.setValue(node.utility(initialNode.getCurrentPlayer()));
+            return bestAttack;}
+
+        ArrayList<Attack> possibleActions= node.actions();
+        
+        int bestVal= Integer.MIN_VALUE;
+        for(Attack action: possibleActions){
+            Attack temp=minTurn(node.result(action));
+            if(temp.getValue() > bestVal){
+                bestVal= Math.max(bestVal, temp.getValue() );
+                bestAttack= action;
+                bestAttack.setValue(bestVal);
+            }
+        }
+        return bestAttack;
+    } 
+
+    public Attack minTurn(Node node){
+
+        if(node.isTerminal()){
+            Attack bestAttack=new Attack(-1,-1, null);
+            bestAttack.setValue(node.utility(initialNode.getCurrentPlayer()));
+            return bestAttack;
+        }
+
+        ArrayList<Attack> possibleActions= node.actions();
+        int bestVal= Integer.MAX_VALUE;
+        Attack bestAttack=null;
+
+        for(Attack action: possibleActions){
+            Attack temp=maxTurn(node.result(action));
+            if(temp.getValue() < bestVal){
+                bestAttack= action;
+                bestVal= Math.min(bestVal, temp.getValue());
+                bestAttack.setValue(bestVal);
+        }
+        }
+        return bestAttack;
+    }
+
+    public Attack maxTurnAlphaBeta(Node node, int alpha, int beta){
+        //TODO: implement alpha-beta pruning in maximizer
+        return null;
+    }
+
+    public Attack minTurnAlphaBeta(Node node, int alpha, int beta){
+        //TODO: implement alpha-beta pruning in minimizer
+        return null;
+    }
 }

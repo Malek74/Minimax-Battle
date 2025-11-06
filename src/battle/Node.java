@@ -17,16 +17,10 @@ public class Node {
     public Node(Soldier[] armyA, Soldier[] armyB, Player currentPlayer) {
 
         this.armyA = new Soldier[armyA.length];
-        for(int i = 0; i < armyA.length; i++){
-            Soldier soldier = armyA[i];
-            this.armyA[i] = new Soldier(soldier.getHealth(), soldier.getDamage());
-        }
+        copyArmy(armyA, this.armyA);
 
         this.armyB = new Soldier[armyB.length];
-        for(int i = 0; i < armyB.length; i++){
-            Soldier soldier = armyB[i];
-            this.armyB[i] = new Soldier(soldier.getHealth(), soldier.getDamage());
-        }
+        copyArmy(armyB, this.armyB);
 
         this.value = 0; // default value, can be modified later
         this.currentPlayer = currentPlayer;
@@ -35,21 +29,14 @@ public class Node {
     public Node(Soldier[] armyA, Soldier[] armyB,int value, Player currentPlayer) {
         
         this.armyA = new Soldier[armyA.length];
-        for(int i = 0; i < armyA.length; i++){
-            Soldier soldier = armyA[i];
-            this.armyA[i] = new Soldier(soldier.getHealth(), soldier.getDamage());
-        }
+        copyArmy(armyA, this.armyA);
 
         this.armyB = new Soldier[armyB.length];
-        for(int i = 0; i < armyB.length; i++){
-            Soldier soldier = armyB[i];
-            this.armyB[i] = new Soldier(soldier.getHealth(), soldier.getDamage());
-        }
+        copyArmy(armyB, this.armyB);
 
         this.value = value;
         this.currentPlayer = currentPlayer;
     }
-
 
 
     public int getValue() {
@@ -65,6 +52,9 @@ public class Node {
         return armyB;
     }
 
+    public Player getCurrentPlayer() {
+        return currentPlayer;
+    }
     public void setValue(int value) {
         this.value = value;
     }
@@ -81,11 +71,11 @@ public class Node {
         return false;
     }
 
-    public int utility(char startingPlayer){
+    public int utility(Player startingPlayer){
         int totalHealthA=getTotalHealth(armyA);
         int totalHealthB=getTotalHealth(armyB);
 
-        if(startingPlayer=='A' ){
+        if(startingPlayer==Player.A ){
             if(totalHealthA>0){
                 return totalHealthA;
             }
@@ -93,7 +83,7 @@ public class Node {
                 return -totalHealthB;
             }
         }
-        else if(startingPlayer=='B' ){
+        else if(startingPlayer==Player.B ){
             if(totalHealthB>0){
                 return totalHealthB;
             }
@@ -103,12 +93,56 @@ public class Node {
         }
         return 0;
 }
-    public void actions(){
-        //to be implemented
+  
+    public ArrayList<Attack> actions(){
+        ArrayList<Attack> possibleAttacks = new ArrayList<>();
+
+        if(currentPlayer == Player.A){
+            for(int i = 0; i < armyA.length; i++){
+                Soldier attacker = armyA[i];
+                if(attacker.getHealth() > 0){
+                    for(int j = 0; j < armyB.length; j++){
+                        Soldier defender = armyB[j];
+                        if(defender.getHealth() > 0){
+                            possibleAttacks.add(new Attack(i, j, Player.A));
+                        }
+                    }
+                }
+            }
+        } else {
+            for(int i = 0; i < armyB.length; i++){
+                Soldier attacker = armyB[i];
+                if(attacker.getHealth() > 0){
+                    for(int j = 0; j < armyA.length; j++){
+                        Soldier defender = armyA[j];
+                        if(defender.getHealth() > 0){
+                            possibleAttacks.add(new Attack(i, j, Player.B));
+                        }
+                    }
+                }
+            }
+        }
+        return possibleAttacks;
     }
 
-    public ArrayList<Attack> getPossibleAttacks(){
-        
+
+    public Node result(Attack action){
+        Node newState = new Node(this.getArmyA(), this.getArmyB(), 0, action.getAttackerPlayer());
+        newState.currentPlayer = this.currentPlayer == Player.A ? Player.B : Player.A;
+
+        if(action.getAttackerPlayer() == Player.A){
+           Soldier attacker=newState.armyA[action.getAttackerIndex()];
+           Soldier defender=newState.armyB[action.getDefenderIndex()];
+           defender.takeDamage(attacker.getDamage());
+        }
+
+        else{
+           Soldier attacker=newState.armyB[action.getAttackerIndex()];
+           Soldier defender=newState.armyA[action.getDefenderIndex()];
+           defender.takeDamage(attacker.getDamage());
+        }
+        return newState;
+
     }
     private int getTotalHealth(Soldier[] army) {
         int totalHealth = 0;
@@ -135,4 +169,9 @@ public class Node {
         return sb.toString();
     }
 
+    private void copyArmy(Soldier[] source, Soldier[] destination) {
+        for (int i = 0; i < source.length; i++) {
+            destination[i] = new Soldier(source[i].getHealth(), source[i].getDamage());
+        }
+    }
 }
