@@ -39,35 +39,39 @@ public class BattleSolver {
         String initialGame=parseInitialStateString(initialStateString);
         System.out.println("Initial Game State:\n"+initialGame);
 
-        if(ab){}
+        if(ab){
+            //check if initial state is terminal
+            if(initialNode.isTerminal()){
+                int score= initialNode.utility(initialNode.getCurrentPlayer());
+                return ";" + score + ";" + nodesCounter + ";";
+            }
+
+            return alphaBetaPruning(initialNode);
+        }
         else{
 
             //check if initial state is terminal
             if(initialNode.isTerminal()){
                 int score= initialNode.utility(initialNode.getCurrentPlayer());
-                return ";" + score + ";0";
+                return ";" + score + ";" + nodesCounter + ";";
             }
 
-            sol=minimax(initialNode);
+            return minimax(initialNode);
         }
         
-        return sol;
-
     }
 
     private String minimax(Node startingNode){
         String attackSeq="";
-        Attack bestAction=null;
+        Attack bestAction;
         Node curr= startingNode;
 
         while(!curr.isTerminal()){
             if(curr.getCurrentPlayer()== initialNode.getCurrentPlayer()){
                 bestAction= maxTurn(curr);
-                nodesCounter++;
             }
             else{
                 bestAction=minTurn(curr);
-                nodesCounter++;
             }    
 
         attackSeq+= bestAction.toString()+",";
@@ -75,9 +79,29 @@ public class BattleSolver {
         }
         int score=curr.utility(initialNode.getCurrentPlayer());
         
-        return attackSeq.substring(0, attackSeq.length()-1) + ";" + score+ ";" + nodesCounter;
+        return attackSeq.substring(0, attackSeq.length()-1) + ";" + score+ ";" + nodesCounter+ ";";
     }
 
+    private String alphaBetaPruning(Node startingNode){
+        String attackSeq="";
+        Attack bestAction;
+        Node curr= startingNode;
+
+        while(!curr.isTerminal()){
+            if(curr.getCurrentPlayer()== initialNode.getCurrentPlayer()){
+                bestAction= maxTurnAlphaBeta(curr, Integer.MIN_VALUE, Integer.MAX_VALUE);
+            }
+            else{
+                bestAction=minTurnAlphaBeta(curr, Integer.MIN_VALUE, Integer.MAX_VALUE);
+            }    
+
+        attackSeq+= bestAction.toString()+",";
+        curr= curr.result(bestAction);
+        }
+        int score=curr.utility(initialNode.getCurrentPlayer());
+        
+        return attackSeq.substring(0, attackSeq.length()-1) + ";" + score+ ";" + nodesCounter+";";
+    }
 
     
     public String parseInitialStateString(String initialStateString){
@@ -128,14 +152,6 @@ public class BattleSolver {
            armyB[j] = new Soldier(healthB, damageB);
            j++;
        }
-
-       String res= "Army A"+" ("+armyA.length+" soldiers):\n";
-        res+="--------------------\n";
-        res+=displayArmy(armyA)+ "\n";
-
-        res+="Army B"+" ("+armyB.length+" soldiers):\n";
-        res+="--------------------\n";
-        res+=displayArmy(armyB);
 
         this.initialNode = new Node(armyA, armyB, startingPlayer.equals("A") ? Player.A : Player.B);
         return initialNode.toString();
@@ -201,13 +217,14 @@ public class BattleSolver {
             bestAttack.setValue(node.utility(initialNode.getCurrentPlayer()));
             return bestAttack;}
 
+        nodesCounter++;
         ArrayList<Attack> possibleActions= node.actions();
-        
+        Attack temp;
         int bestVal= Integer.MIN_VALUE;
         for(Attack action: possibleActions){
-            Attack temp=minTurn(node.result(action));
+            temp=minTurn(node.result(action));
             if(temp.getValue() > bestVal){
-                bestVal= Math.max(bestVal, temp.getValue() );
+                bestVal= temp.getValue();
                 bestAttack= action;
                 bestAttack.setValue(bestVal);
             }
@@ -222,16 +239,19 @@ public class BattleSolver {
             bestAttack.setValue(node.utility(initialNode.getCurrentPlayer()));
             return bestAttack;
         }
+        nodesCounter++;
+
 
         ArrayList<Attack> possibleActions= node.actions();
         int bestVal= Integer.MAX_VALUE;
         Attack bestAttack=null;
 
+        Attack temp;
         for(Attack action: possibleActions){
-            Attack temp=maxTurn(node.result(action));
+            temp=maxTurn(node.result(action));
             if(temp.getValue() < bestVal){
                 bestAttack= action;
-                bestVal= Math.min(bestVal, temp.getValue());
+                bestVal=  temp.getValue();
                 bestAttack.setValue(bestVal);
         }
         }
@@ -239,12 +259,63 @@ public class BattleSolver {
     }
 
     public Attack maxTurnAlphaBeta(Node node, int alpha, int beta){
-        //TODO: implement alpha-beta pruning in maximizer
-        return null;
+
+        Attack bestAttack;
+        if (node.isTerminal()){
+            bestAttack = new Attack(-1, -1, null);
+            bestAttack.setValue(node.utility(initialNode.getCurrentPlayer()));
+            return bestAttack;
+        }
+
+        nodesCounter++;
+        ArrayList<Attack> possibleActions = node.actions();
+        bestAttack = null;
+        Attack temp;
+        int bestVal = Integer.MIN_VALUE;
+        
+        for (Attack action : possibleActions){
+            temp= minTurnAlphaBeta(node.result(action), alpha, beta);
+            if(temp.getValue() > bestVal){
+                bestVal = temp.getValue();
+                alpha = Math.max(alpha, bestVal);
+                bestAttack = action;
+                bestAttack.setValue(bestVal);
+                if (beta <= alpha){
+                    return bestAttack;
+                }
+            }
+        }
+        return bestAttack;
     }
 
     public Attack minTurnAlphaBeta(Node node, int alpha, int beta){
-        //TODO: implement alpha-beta pruning in minimizer
-        return null;
+        Attack bestAttack = null;
+
+        if(node.isTerminal()){
+            bestAttack = new Attack(-1,-1, null);
+            bestAttack.setValue(node.utility(initialNode.getCurrentPlayer()));
+            return bestAttack;
+        }
+
+        nodesCounter++;
+
+        Attack temp;
+        ArrayList<Attack> possibleActions= node.actions();
+        int bestVal= Integer.MAX_VALUE;
+
+        for(Attack action: possibleActions){
+            temp= maxTurnAlphaBeta(node.result(action), alpha, beta);
+            if(temp.getValue() <bestVal){
+                bestVal= temp.getValue();
+                beta = Math.min(beta, bestVal);
+                bestAttack= action;
+                bestAttack.setValue(bestVal);
+                if (beta <= alpha){
+                    return bestAttack;
+                }
+            }
+        }
+
+        return bestAttack;
     }
 }

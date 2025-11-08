@@ -1,16 +1,16 @@
 package battle;
 
 public class Attack {
-    private int attackerIndex;
-    private int defenderIndex;
-    private Player attackerPlayer;
+    private final int attackerIndex;
+    private final int defenderIndex;
+    private final Player attackerPlayer;
     private int value;
 
     public Attack(int attackerIndex, int defenderIndex, Player attackerPlayer) {
         this.attackerIndex = attackerIndex;
         this.defenderIndex = defenderIndex;
         this.attackerPlayer = attackerPlayer;
-        this.value = value;
+        this.value = 0;
     }
 
 

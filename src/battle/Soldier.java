@@ -2,7 +2,7 @@ package battle;
 
 public class Soldier {
     private int health;
-    private int damage;
+    private final int damage;
 
     public Soldier(int health, int damage) {
         this.health = health;

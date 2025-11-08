@@ -60,22 +60,14 @@ public class Node {
     }
 
     public boolean isTerminal() {
-        if(getTotalHealth(armyA) == 0){
-            return true;
-        }
-
-        if(getTotalHealth(armyB) == 0){
-            return true;
-        }
-
-        return false;
+        return (getTotalHealth(armyA) == 0 || getTotalHealth(armyB) == 0);
     }
 
     public int utility(Player startingPlayer){
         int totalHealthA=getTotalHealth(armyA);
         int totalHealthB=getTotalHealth(armyB);
 
-        if(startingPlayer==Player.A ){
+        if(startingPlayer==Player.A){
             if(totalHealthA>0){
                 return totalHealthA;
             }
