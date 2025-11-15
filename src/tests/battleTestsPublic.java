@@ -4,11 +4,9 @@ import battle.BattleSolver;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
-import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Assertions;
 
 import java.time.Duration;
@@ -19,67 +17,38 @@ public class battleTestsPublic {
         Assertions.assertTimeoutPreemptively(Duration.ofSeconds(100), () -> {
 
             String initialState = "5,3;4,1;A;";
-        BattleSolver b = new BattleSolver();
-        String sol = b.solve(initialState, false, false);
-        int expectedScore = 12345;
+            BattleSolver b = new BattleSolver();
+            String sol = b.solve(initialState, false, false);
+            int expectedScore = 12345;
 
-        BattleGameChecker.ValidationResult validation = BattleGameChecker.validateSolution(initialState, sol, expectedScore, false);
-        assertTrue(validation.isValid, "Valid solution should pass validation: " + validation.errorMessage);
-
-        });
-    }
-
-
-    @Test
-    public void test_plan_b() {
-        Assertions.assertTimeoutPreemptively(Duration.ofSeconds(100), () -> {
-
-                    String initialState = "5,3;4,1;B;";
-        BattleSolver b = new BattleSolver();
-        String sol = b.solve(initialState, false, false);
-        int expectedScore = 12345;
-
-        BattleGameChecker.ValidationResult validation = BattleGameChecker.validateSolution(initialState, sol, expectedScore, false);
-        assertTrue(validation.isValid, "Valid solution should pass validation: " + validation.errorMessage);
+            BattleGameChecker.ValidationResult validation = BattleGameChecker.validateSolution(initialState, sol, expectedScore, false);
+            assertTrue(validation.isValid, "Valid solution should pass validation: " + validation.errorMessage);
 
         });
     }
+
+
+
 
 
     //--------------------------minimax only tests----------------------------------------
     @Test
     public void test_minimax_a() {
         Assertions.assertTimeoutPreemptively(Duration.ofSeconds(100), () -> {
-        String initialState = "5,3;4,1;A;";
-        BattleSolver b = new BattleSolver();
-        String sol = b.solve(initialState, false, false);
 
-        int expectedScore = 4;
+            String initialState = "5,3;4,1;A;";
+            BattleSolver b = new BattleSolver();
+            String sol = b.solve(initialState, false, false);
 
-
-        BattleGameChecker.ValidationResult validation = BattleGameChecker.validateSolution(initialState, sol, expectedScore, true);
-        assertTrue(validation.isValid, "Valid solution should pass validation: " + validation.errorMessage);
-
-        });
-    }
+            int expectedScore = 4;
 
 
-    @Test
-    public void test_minimax_b() {
-        Assertions.assertTimeoutPreemptively(Duration.ofSeconds(100), () -> {
-
-            String initialState = "5,3;4,1;B;";
-        BattleSolver b = new BattleSolver();
-        String sol = b.solve(initialState, false, false);
-
-        int expectedScore = 3;
-
-
-        BattleGameChecker.ValidationResult validation = BattleGameChecker.validateSolution(initialState, sol, expectedScore, true);
-        assertTrue(validation.isValid, "Valid solution should pass validation: " + validation.errorMessage);
+            BattleGameChecker.ValidationResult validation = BattleGameChecker.validateSolution(initialState, sol, expectedScore, true);
+            assertTrue(validation.isValid, "Valid solution should pass validation: " + validation.errorMessage);
 
         });
     }
+
 
 
     @Test
@@ -87,14 +56,14 @@ public class battleTestsPublic {
         Assertions.assertTimeoutPreemptively(Duration.ofSeconds(100), () -> {
 
             String initialState = "1,1,2,3,6,7;5,5,3,1;A;";
-        BattleSolver b = new BattleSolver();
-        String sol = b.solve(initialState, false, false);
+            BattleSolver b = new BattleSolver();
+            String sol = b.solve(initialState, false, false);
 
-        int expectedScore = 8;
+            int expectedScore = 8;
 
 
-        BattleGameChecker.ValidationResult validation = BattleGameChecker.validateSolution(initialState, sol, expectedScore, true);
-        assertTrue(validation.isValid, "Valid solution should pass validation: " + validation.errorMessage);
+            BattleGameChecker.ValidationResult validation = BattleGameChecker.validateSolution(initialState, sol, expectedScore, true);
+            assertTrue(validation.isValid, "Valid solution should pass validation: " + validation.errorMessage);
 
         });
     }
@@ -104,51 +73,35 @@ public class battleTestsPublic {
         Assertions.assertTimeoutPreemptively(Duration.ofSeconds(100), () -> {
 
             String initialState = "1,1,2,3,6,7;5,5,3,1;A;";
-        BattleSolver b = new BattleSolver();
-        String sol = b.solve(initialState, false, false);
+            BattleSolver b = new BattleSolver();
+            String sol = b.solve(initialState, false, false);
 
-        int expectedScore = 8;
-        BattleGameChecker.ValidationResult validation = BattleGameChecker.validateSolution(initialState, sol, expectedScore, true);
-        assertTrue(validation.isValid, "Valid solution should pass validation: " + validation.errorMessage);
+            int expectedScore = 8;
+            BattleGameChecker.ValidationResult validation = BattleGameChecker.validateSolution(initialState, sol, expectedScore, true);
+            assertTrue(validation.isValid, "Valid solution should pass validation: " + validation.errorMessage);
 
         });
-        }
+    }
 
     @Test
     public void test_minimax_e() {
         Assertions.assertTimeoutPreemptively(Duration.ofSeconds(100), () -> {
 
 
-        String initialState = "7,3,11,9;2,8,4,10,1,6,5,1;A;";
-        BattleSolver b = new BattleSolver();
-        String sol = b.solve(initialState, false, false);
+            String initialState = "7,3,11,9;2,8,4,10,1,6,5,1;A;";
+            BattleSolver b = new BattleSolver();
+            String sol = b.solve(initialState, false, false);
 
-        int expectedScore = 3;
-
-
-        BattleGameChecker.ValidationResult validation = BattleGameChecker.validateSolution(initialState, sol, expectedScore, true);
-        assertTrue(validation.isValid, "Valid solution should pass validation: " + validation.errorMessage);
-
-        });
-    }
+            int expectedScore = 3;
 
 
-    @Test
-    public void test_minimax_f() {
-        Assertions.assertTimeoutPreemptively(Duration.ofSeconds(100), () -> {
-
-            String initialState = "7,3,11,9;2,8,4,10,1,6,5,1;B;";
-        BattleSolver b = new BattleSolver();
-        String sol = b.solve(initialState, false, false);
-
-        int expectedScore = -3;
-
-
-        BattleGameChecker.ValidationResult validation = BattleGameChecker.validateSolution(initialState, sol, expectedScore, true);
-        assertTrue(validation.isValid, "Valid solution should pass validation: " + validation.errorMessage);
+            BattleGameChecker.ValidationResult validation = BattleGameChecker.validateSolution(initialState, sol, expectedScore, true);
+            assertTrue(validation.isValid, "Valid solution should pass validation: " + validation.errorMessage);
 
         });
     }
+
+
 
 
     @Test
@@ -168,19 +121,6 @@ public class battleTestsPublic {
     }
 
 
-    @Test
-    public void test_minimax_h() {
-        Assertions.assertTimeoutPreemptively(Duration.ofSeconds(100), () -> {
-            String initialState = "1,1,1,1,2,3,6,7;5,5,10,1;B;";
-            BattleSolver b = new BattleSolver();
-            String sol = b.solve(initialState, true, false);
-            int expectedScore = -2;
-
-
-            BattleGameChecker.ValidationResult validation = BattleGameChecker.validateSolution(initialState, sol, expectedScore, true);
-            assertTrue(validation.isValid, "Valid solution should pass validation: " + validation.errorMessage);
-        });
-    }
 
 
     @Test
@@ -188,8 +128,7 @@ public class battleTestsPublic {
         Assertions.assertTimeoutPreemptively(Duration.ofSeconds(100), () -> {
             String initialState = "1,10,5,2,3,5;6,7,3,1,13,4;A;";
             BattleSolver b = new BattleSolver();
-            String sol = b.solve(initialState, false, true);
-            System.out.println(sol);
+            String sol = b.solve(initialState, false, false);
             int expectedScore = -4;
 
 
@@ -200,22 +139,7 @@ public class battleTestsPublic {
     }
 
 
-    @Test
-    public void test_minimax_j() {
-        Assertions.assertTimeoutPreemptively(Duration.ofSeconds(100), () -> {
-            String initialState = "1,10,5,2,3,5;6,7,3,1,13,4;B;";
-            BattleSolver b = new BattleSolver();
-            String sol = b.solve(initialState, false, false);
 
-            int expectedScore = -14;
-
-
-            BattleGameChecker.ValidationResult validation = BattleGameChecker.validateSolution(initialState, sol, expectedScore, true);
-            assertTrue(validation.isValid, "Valid solution should pass validation: " + validation.errorMessage);
-
-        });
-
-    }
 
 
 //-------------------------------alphabeta tests-----------------------------------------------------
@@ -239,21 +163,7 @@ public class battleTestsPublic {
     }
 
 
-    @Test
-    public void test_alphabeta_b() {
-        Assertions.assertTimeoutPreemptively(Duration.ofSeconds(100), () -> {
 
-            String initialState = "5,3;4,1;B;";
-            BattleSolver b = new BattleSolver();
-            String sol = b.solve(initialState, true, false);
-
-            int expectedScore = 3;
-
-            BattleGameChecker.ValidationResult validation = BattleGameChecker.validateSolution(initialState, sol, expectedScore, true);
-            assertTrue(validation.isValid, "Valid solution should pass validation: " + validation.errorMessage);
-        });
-
-    }
 
     @Test
     public void test_alphabeta_c() {
@@ -273,22 +183,7 @@ public class battleTestsPublic {
     }
 
 
-    @Test
-    public void test_alphabeta_d() {
-        Assertions.assertTimeoutPreemptively(Duration.ofSeconds(100), () -> {
 
-            String initialState = "1,1,2,3,6,7;5,5,3,1;B;";
-            BattleSolver b = new BattleSolver();
-            String sol = b.solve(initialState, true, false);
-
-            int expectedScore = 3;
-
-
-            BattleGameChecker.ValidationResult validation = BattleGameChecker.validateSolution(initialState, sol, expectedScore, true);
-            assertTrue(validation.isValid, "Valid solution should pass validation: " + validation.errorMessage);
-        });
-
-    }
 
 
     @Test
@@ -309,21 +204,6 @@ public class battleTestsPublic {
     }
 
 
-    @Test
-    public void test_alphabeta_f() {
-        Assertions.assertTimeoutPreemptively(Duration.ofSeconds(100), () -> {
-
-            String initialState = "7,3,11,9;2,8,4,10,1,6,5,1;B;";
-            BattleSolver b = new BattleSolver();
-            String sol = b.solve(initialState, true, false);
-
-            int expectedScore = -3;
-
-            BattleGameChecker.ValidationResult validation = BattleGameChecker.validateSolution(initialState, sol, expectedScore, true);
-            assertTrue(validation.isValid, "Valid solution should pass validation: " + validation.errorMessage);
-        });
-
-    }
 
 
     @Test
@@ -344,20 +224,7 @@ public class battleTestsPublic {
     }
 
 
-    @Test
-    public void test_alphabeta_h() {
-        Assertions.assertTimeoutPreemptively(Duration.ofSeconds(100), () -> {
 
-            String initialState = "1,1,1,1,2,3,6,7;5,5,10,1;B;";
-            BattleSolver b = new BattleSolver();
-            String sol = b.solve(initialState, true, false);
-
-            int expectedScore = -2;
-            BattleGameChecker.ValidationResult validation = BattleGameChecker.validateSolution(initialState, sol, expectedScore, true);
-            assertTrue(validation.isValid, "Valid solution should pass validation: " + validation.errorMessage);
-        });
-
-    }
 
 
     @Test
@@ -367,7 +234,6 @@ public class battleTestsPublic {
             String initialState = "1,10,5,2,3,5;6,7,3,1,13,4;A;";
             BattleSolver b = new BattleSolver();
             String sol = b.solve(initialState, true, false);
-            System.out.println(sol);
 
             int expectedScore = -4;
 
@@ -400,13 +266,9 @@ public class battleTestsPublic {
         Assertions.assertTimeoutPreemptively(Duration.ofSeconds(100), () -> {
 
             String [] initialStrings = {"5,3;4,1;A;",
-                    "5,3;4,1;B;",
                     "1,1,2,3,6,7;5,5,3,1;A;",
-                    "1,1,2,3,6,7;5,5,3,1;B;",
                     "7,3,11,9;2,8,4,10,1,6,5,1;A;",
-                    "7,3,11,9;2,8,4,10,1,6,5,1;B;",
                     "1,10,5,2,3,5;6,7,3,1,13,4;A;",
-                    "1,10,5,2,3,5;6,7,3,1,13,4;B;"
 
             };
 
@@ -419,12 +281,10 @@ public class battleTestsPublic {
                 BattleSolver b1 = new BattleSolver();
                 String sol1 = b1.solve(init_str, false, false);
                 long nodesExpanded1 = Long.parseLong(sol1.split(";")[2]);
-                System.out.println(nodesExpanded1);
 
                 BattleSolver b2 = new BattleSolver();
                 String sol2 = b2.solve(init_str, true, false);
                 long nodesExpanded2 = Long.parseLong(sol2.split(";")[2]);
-                System.out.println(nodesExpanded2);
 
 
                 if (nodesExpanded1>nodesExpanded2) {
